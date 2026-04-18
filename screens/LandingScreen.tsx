@@ -1,90 +1,74 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
-  TouchableOpacity,
   Animated,
   Image,
+  Text,
 } from 'react-native';
 
 export default function LandingScreen({ navigation }: any) {
-  const [overlayOpacity] = useState(new Animated.Value(0));
+  const opacity = useRef(new Animated.Value(0)).current;
 
-  const handlePress = () => {
-    Animated.timing(overlayOpacity, {
+  useEffect(() => {
+    // fade in
+    Animated.timing(opacity, {
       toValue: 1,
-      duration: 500,
+      duration: 800,
       useNativeDriver: true,
-    }).start(() => {
-      navigation.navigate('Login');
-    });
-  };
+    }).start();
+
+    // auto navigate after 2 seconds
+    const timer = setTimeout(() => {
+      navigation.replace('Login'); // replace para walang back
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
-    <TouchableOpacity style={styles.container} onPress={handlePress}>
-      <Text style={styles.text}>Tap anywhere to continue</Text>
+    <Animated.View style={[styles.container, { opacity }]}>
+      <Image
+        source={require('../assets/bsu logo.png')}
+        style={styles.logo}
+      />
 
-      {/* Overlay */}
-      <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-
-        {/* LOGO */}
-        <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-  <Image
-    source={require('../assets/bsu logo.png')}
-    style={styles.logo}
-  />
-  {/* Bottom Text */}
-  <View style={styles.bottomTextContainer}>
-    <Text style={styles.bottomTitle}>Water Monitoring</Text>
-    <Text style={styles.bottomSubtitle}>Balayan Campus</Text>
-  </View>
-</Animated.View>
-
-      </Animated.View>
-    </TouchableOpacity>
+      <View style={styles.bottomTextContainer}>
+        <Text style={styles.bottomTitle}>Water Monitoring</Text>
+        <Text style={styles.bottomSubtitle}>Balayan Campus</Text>
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: '#ffffff', // white splash
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-  text: {
-    fontSize: 18,
-    color: 'gray',
-  },
-
-  overlay: {
-  ...StyleSheet.absoluteFillObject,
-  backgroundColor: '#ffffff', // ✅ MAKE SURE THIS IS WHITE
-  justifyContent: 'center',
-  alignItems: 'center',
-},
 
   logo: {
     width: 120,
     height: 120,
     resizeMode: 'contain',
   },
+
   bottomTextContainer: {
-  position: 'absolute',
-  bottom: 40,
-  alignItems: 'center',
-},
+    position: 'absolute',
+    bottom: 40,
+    alignItems: 'center',
+  },
 
-bottomTitle: {
-  fontSize: 16,
-  fontWeight: '600',
-  color: '#333',
-},
+  bottomTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#d32f2f', // red theme
+  },
 
-bottomSubtitle: {
-  fontSize: 14,
-  color: 'gray',
-},
+  bottomSubtitle: {
+    fontSize: 14,
+    color: 'gray',
+  },
 });

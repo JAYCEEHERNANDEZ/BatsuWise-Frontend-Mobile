@@ -5,74 +5,121 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
+  ImageBackground,
 } from 'react-native';
-import { ImageBackground } from 'react-native';
+
+import { loginUser } from '../services/api';
 
 export default function LoginScreen({ navigation }: any) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
+  const handleLogin = async () => {
+  try {
+    const data = await loginUser(username, password);
+
+    console.log('ROLE:', data.user.role);
+
+    const role = data?.user?.role?.toLowerCase()?.trim();
+
+    if (!role) {
+      alert('User role not found. Please contact admin.');
+      return;
+    }
+
+    // 🔥 GSO ONLY ACCESS
+    if (role !== 'gso') {
+      alert('Access denied. This app is for GSO users only.');
+      return;
+    }
+
+    // ✅ ALLOWED
+    navigation.replace('Dashboard', { role });
+
+  } catch (error: any) {
+    console.log('LOGIN ERROR:', error?.response?.data || error.message);
+    alert(error?.response?.data?.error || 'Login failed');
+  }
+};
   return (
-  <ImageBackground
-  source={require('../assets/BatStateU_Pablo_Borbon_Main_I.jpg')}
-  style={{ flex: 1 }}
-  resizeMode="cover"
->
-    <View style={styles.overlay}>
-      <View style={styles.card}>
-        <Text style={styles.logo}>💧</Text>
-        <Text style={styles.title}>Welcome!</Text>
-        <Text style={styles.subtitle}>BATSU-Wise Login</Text>
+    <ImageBackground
+      source={require('../assets/BatStateU_Pablo_Borbon_Main_I.jpg')}
+      style={{ flex: 1 }}
+      resizeMode="cover"
+    >
+      <View style={styles.overlay}>
+        <View style={styles.card}>
+          <Text style={styles.logo}>💧</Text>
+          <Text style={styles.title}>Welcome!</Text>
+          <Text style={styles.subtitle}>BATSU-Wise Login</Text>
 
-        <Text style={styles.label}>Username</Text>
-        <TextInput
-          placeholder="Enter Username"
-          style={styles.input}
-          value={username}
-          onChangeText={setUsername}
-        />
+          {/* EMAIL */}
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            placeholder="Enter Email"
+            style={styles.input}
+            value={username}
+            onChangeText={setUsername}
+          />
 
-        <Text style={styles.label}>Password</Text>
-        <TextInput
-          placeholder="Enter Password"
-          secureTextEntry
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-        />
+          {/* PASSWORD */}
+          <Text style={styles.label}>Password</Text>
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => navigation.navigate('Dashboard')}
-        >
-          <Text style={styles.buttonText}>Login</Text>
-        </TouchableOpacity>
+          <View style={styles.passwordContainer}>
+            <TextInput
+              placeholder="Enter Password"
+              secureTextEntry={!showPassword}
+              style={styles.passwordInput}
+              value={password}
+              onChangeText={setPassword}
+            />
+
+            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+              <Text style={styles.showText}>
+                {showPassword ? 'Hide' : 'Show'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* FORGOT PASSWORD */}
+          <TouchableOpacity
+            style={styles.forgotContainer}
+            onPress={() => navigation.navigate('ForgotPassword')}
+          >
+            <Text style={styles.forgotText}>Forgot Password?</Text>
+          </TouchableOpacity>
+
+          {/* LOGIN BUTTON */}
+          <TouchableOpacity
+            style={styles.button}
+            onPress={handleLogin}
+          >
+            <Text style={styles.buttonText}>Login</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
-  </ImageBackground>
-);
+    </ImageBackground>
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  overlay: {
     flex: 1,
-    backgroundColor: '#ffffff', // WHITE BG
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   card: {
     width: '85%',
-    backgroundColor: '#fff',
+    backgroundColor: 'rgb(221, 221, 221)',
     borderRadius: 20,
     padding: 25,
 
-    // Shadow (iOS)
     shadowColor: '#000',
     shadowOpacity: 0.1,
     shadowRadius: 10,
-
-    // Shadow (Android)
     elevation: 5,
   },
 
@@ -106,9 +153,38 @@ const styles = StyleSheet.create({
     padding: 12,
   },
 
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f2f2f2',
+    borderRadius: 10,
+    paddingHorizontal: 10,
+  },
+
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 12,
+  },
+
+  showText: {
+    color: '#d32f2f',
+    fontWeight: '600',
+    fontSize: 13,
+  },
+
+  forgotContainer: {
+    alignItems: 'flex-end',
+    marginTop: 8,
+  },
+
+  forgotText: {
+    color: '#d32f2f',
+    fontSize: 12,
+  },
+
   button: {
     marginTop: 20,
-    backgroundColor: '#d32f2f', // RED THEME 🔴
+    backgroundColor: '#d32f2f',
     padding: 15,
     borderRadius: 10,
   },
@@ -118,10 +194,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: 'bold',
   },
-  overlay: {
-  flex: 1,
-  backgroundColor: 'rgba(0,0,0,0.4)', // dark overlay
-  justifyContent: 'center',
-  alignItems: 'center',
-},
 });
